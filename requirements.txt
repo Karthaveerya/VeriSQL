@@ -1,0 +1,5 @@
+sqlglot>=26,<29
+PyMySQL>=1.1,<2
+psycopg[binary]>=3.2,<4
+cryptography>=42
+pytest>=8,<10

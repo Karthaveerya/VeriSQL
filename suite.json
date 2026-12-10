@@ -1,0 +1,146 @@
+[
+  {
+    "id": "dev01",
+    "split": "dev",
+    "sql": "SELECT id, IFNULL(amount,0) FROM orders ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "dev02",
+    "split": "dev",
+    "sql": "SELECT id, YEAR(order_date) FROM orders ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "dev03",
+    "split": "dev",
+    "sql": "SELECT id, CONCAT(note,'!') FROM orders ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "dev04",
+    "split": "dev",
+    "sql": "SELECT id FROM orders ORDER BY amount ASC,id LIMIT 5",
+    "ordered": true
+  },
+  {
+    "id": "q01",
+    "split": "test",
+    "sql": "SELECT id, IF(qty=0,'zero','nonzero') FROM orders ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "q02",
+    "split": "test",
+    "sql": "SELECT id, DATE_FORMAT(order_date,'%Y-%m') FROM orders ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "q03",
+    "split": "test",
+    "sql": "SELECT id, DATE_ADD(order_date, INTERVAL 2 DAY) FROM orders ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "q04",
+    "split": "test",
+    "sql": "SELECT id, DATE_SUB(order_date, INTERVAL 1 MONTH) FROM orders ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "q05",
+    "split": "test",
+    "sql": "SELECT id, DATEDIFF(order_date,'2024-01-01') FROM orders ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "q06",
+    "split": "test",
+    "sql": "SELECT customer_id, GROUP_CONCAT(note ORDER BY id SEPARATOR '|') FROM orders GROUP BY customer_id ORDER BY customer_id",
+    "ordered": true
+  },
+  {
+    "id": "q07",
+    "split": "test",
+    "sql": "SELECT id, CONCAT(note,':',CAST(qty AS CHAR)) FROM orders ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "q08",
+    "split": "test",
+    "sql": "SELECT id, qty / 2 FROM orders ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "q09",
+    "split": "test",
+    "sql": "SELECT id, CAST(amount AS DECIMAL(12,2)) DIV 2 FROM orders ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "q10",
+    "split": "test",
+    "sql": "SELECT id, LOCATE('a',note) FROM orders ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "q11",
+    "split": "test",
+    "sql": "SELECT id FROM orders ORDER BY amount DESC,id LIMIT 3,7",
+    "ordered": true
+  },
+  {
+    "id": "q12",
+    "split": "test",
+    "sql": "SELECT id, GREATEST(amount,0) FROM orders ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "q13",
+    "split": "test",
+    "sql": "SELECT id, LEAST(amount,2.50) FROM orders ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "q14",
+    "split": "test",
+    "sql": "SELECT id, TRUNCATE(amount,0) FROM orders ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "q15",
+    "split": "test",
+    "sql": "SELECT id, MONTH(order_date), QUARTER(order_date) FROM orders ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "q16",
+    "split": "test",
+    "sql": "SELECT c.id, COUNT(o.id), SUM(o.amount) FROM customers c LEFT JOIN orders o ON c.id=o.customer_id GROUP BY c.id ORDER BY c.id",
+    "ordered": true
+  },
+  {
+    "id": "q17",
+    "split": "test",
+    "sql": "SELECT amount FROM orders WHERE qty>0",
+    "ordered": false
+  },
+  {
+    "id": "q18",
+    "split": "test",
+    "sql": "SELECT id, CONCAT_WS('|',note,CAST(qty AS CHAR)) FROM orders ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "q19",
+    "split": "test",
+    "sql": "SELECT id, TIMESTAMPDIFF(DAY,'2024-01-01',order_date) FROM orders ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "q20",
+    "split": "test",
+    "sql": "SELECT id, SUBSTRING(note,-2) FROM orders ORDER BY id",
+    "ordered": true
+  }
+]

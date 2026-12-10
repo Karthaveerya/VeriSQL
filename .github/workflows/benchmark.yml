@@ -1,0 +1,59 @@
+name: VeriSQL benchmark
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Select baseline or full (requires available Actions minutes)
+        type: choice
+        options: [baseline, full]
+        default: baseline
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - run: docker compose up -d --wait
+      - name: Start local inference server
+        if: inputs.mode == 'full'
+        run: |
+          docker run -d --name verisql-ollama -p 127.0.0.1:11434:11434 ollama/ollama
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:11434/api/version; then break; fi
+            sleep 2
+          done
+          docker exec verisql-ollama ollama pull qwen2.5-coder:3b
+          docker exec verisql-ollama ollama list
+      - name: Run evaluation
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ "$MODE" = full ]; then
+            python benchmark.py --methods rule direct hybrid --out results/run
+          else
+            python benchmark.py --methods rule --out results/run
+          fi
+      - name: Show measured summary
+        run: |
+          echo '### Query-level evaluation metrics' >> "$GITHUB_STEP_SUMMARY"
+          echo '\`\`\`csv' >> "$GITHUB_STEP_SUMMARY"
+          cat results/run/summary.csv >> "$GITHUB_STEP_SUMMARY"
+          echo '\`\`\`' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verisql-results
+          path: results/run/
+          retention-days: 3
+          if-no-files-found: ignore
+      - if: always()
+        run: |
+          docker rm -f verisql-ollama || true
+          docker compose down -v

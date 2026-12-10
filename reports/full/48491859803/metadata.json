@@ -1,0 +1,31 @@
+{
+  "benchmark": "VeriSQL synthetic v1 (not PARROT)",
+  "benchmark_sha256": "23afe93c2a2095ad02ad49e57e05c6739cd6d046f304a6447926865ad1987bb7",
+  "split": "test",
+  "tune_seeds": [
+    11,
+    29
+  ],
+  "test_seeds": [
+    101,
+    203,
+    307,
+    409,
+    503
+  ],
+  "model": "qwen2.5-coder:3b",
+  "model_digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+  "ollama_version": {
+    "version": "0.40.21"
+  },
+  "repair_budget": 1,
+  "python": "3.11.18",
+  "versions": {
+    "sqlglot": "28.10.1",
+    "PyMySQL": "1.2.4",
+    "psycopg": "3.3.10"
+  },
+  "mysql_version": "8.4.13",
+  "postgres_version": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "complete": true
+}

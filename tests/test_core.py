@@ -51,6 +51,7 @@ def test_retrieval():
 
 def test_suite():
     cases=json.loads((Path(__file__).resolve().parents[1]/'suite.json').read_text())
-    assert len(cases)==24 and len({c['id'] for c in cases})==24
-    assert sum(c['split']=='test' for c in cases)==20
+    assert len(cases)==104 and len({c['id'] for c in cases})==104
+    assert len({c['sql'] for c in cases})==104
+    assert sum(c['split']=='test' for c in cases)==100
     assert all(c['sql'].startswith('SELECT') for c in cases)

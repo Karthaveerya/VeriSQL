@@ -105,9 +105,17 @@ def main():
     out=Path(a.out); out.mkdir(parents=True,exist_ok=True)
     if (out/'details.jsonl').exists(): p.error('choose fresh output directory')
     records=[]
+    assert len({c['id'] for c in cases})==len(cases) and len({c['sql'] for c in cases})==len(cases)
     with connections() as (my,pg), (out/'details.jsonl').open('w') as log:
         with my.cursor() as c: c.execute('SELECT VERSION()'); mysql_version=c.fetchone()[0]
         with pg.cursor() as c: c.execute('SELECT VERSION()'); postgres_version=c.fetchone()[0]
+        # Validate source execution before spending time on LLM inference.
+        # Held-out results from this check are not provided to the model.
+        for seed in (*TUNE,*TEST):
+            load(my,seed)
+            for case in cases:
+                try: query(my,case['sql'],'mysql')
+                except Exception as e: raise RuntimeError(f"Source preflight failed: {case['id']} seed={seed}: {e}") from e
         for case in cases:
             for method in a.methods:
                 start=time.monotonic(); calls=model.calls if model else 0; tokens=model.tokens if model else 0
@@ -133,7 +141,7 @@ def main():
         summary.append(dict(method=method,queries=n,executed_all=ex,matched_all=matches,execution_pct=round(100*ex/n,2),match_pct=round(100*matches/n,2),model_calls=sum(r['model_calls'] for r in rows),tokens=sum(r['tokens'] for r in rows),seconds=round(sum(r['seconds'] for r in rows),2)))
     with (out/'summary.csv').open('w',newline='') as f:
         w=csv.DictWriter(f,fieldnames=list(summary[0])); w.writeheader(); w.writerows(summary)
-    meta=dict(benchmark='VeriSQL synthetic v1 (not PARROT)',benchmark_sha256=hashlib.sha256(raw).hexdigest(),split=a.split,tune_seeds=TUNE,test_seeds=TEST,model=a.model if model else None,model_digest=model.digest if model else None,ollama_version=model.server if model else None,repair_budget=a.retries,python=platform.python_version(),versions={m:version(m) for m in ['sqlglot','PyMySQL','psycopg']},mysql_version=mysql_version,postgres_version=postgres_version,complete=True)
+    meta=dict(benchmark='VeriSQL synthetic v2 (100 evaluation queries; not PARROT)',benchmark_sha256=hashlib.sha256(raw).hexdigest(),split=a.split,tune_seeds=TUNE,test_seeds=TEST,model=a.model if model else None,model_digest=model.digest if model else None,ollama_version=model.server if model else None,repair_budget=a.retries,python=platform.python_version(),versions={m:version(m) for m in ['sqlglot','PyMySQL','psycopg']},mysql_version=mysql_version,postgres_version=postgres_version,complete=True)
     (out/'metadata.json').write_text(json.dumps(meta,indent=2))
     print(json.dumps(summary,indent=2))
 if __name__=='__main__': main()

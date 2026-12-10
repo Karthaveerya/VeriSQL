@@ -83,21 +83,26 @@ jobs:
           rows = list(csv.DictReader((src/'summary.csv').open()))
           assert meta['complete'] is True and meta['split'] == 'test'
           assert len(rows) == 3 and {r['method'] for r in rows} == {'rule','direct','hybrid'}
-          assert all(int(r['queries']) == 20 for r in rows)
+          assert all(int(r['queries']) == 100 for r in rows)
           records = [json.loads(line) for line in (src/'details.jsonl').read_text().splitlines()]
-          assert len(records) == 60
+          assert len(records) == 300
+          expected_ids = {c['id'] for c in json.loads(pathlib.Path('suite.json').read_text()) if c['split'] == 'test'}
+          assert len(expected_ids) == 100
+          assert len(meta['test_seeds']) == 5 and set(meta['test_seeds']).isdisjoint(meta['tune_seeds'])
           for row in rows:
               group = [r for r in records if r['method'] == row['method']]
-              assert len({r['id'] for r in group}) == 20
+              assert len(group) == 100 and {r['id'] for r in group} == expected_ids
+              assert all(len(r['checks']) == 5 and {c['seed'] for c in r['checks']} == set(meta['test_seeds']) and r['match_all'] == all(c['match'] for c in r['checks']) for r in group)
+              assert sum(r['model_calls'] for r in group) == int(row['model_calls'])
               assert sum(r['match_all'] for r in group) == int(row['matched_all'])
               assert sum(r['executed_all'] for r in group) == int(row['executed_all'])
           dest = pathlib.Path('reports/full') / os.environ['GITHUB_RUN_ID']
           dest.mkdir(parents=True, exist_ok=True)
           for f in ['metadata.json','summary.csv','details.jsonl']:
               shutil.copyfile(src/f, dest/f)
-          report = ['# Full benchmark results', '', 'Run: https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/actions/runs/' + os.environ['GITHUB_RUN_ID'], '', 'Synthetic benchmark, 20 evaluation queries, five datasets per query. These are measured results, not published CrackSQL figures.', '', '| Method | Executable | Consistent | Consistency | Model calls |', '|---|---:|---:|---:|---:|']
+          report = ['# Full benchmark results', '', 'Run: https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/actions/runs/' + os.environ['GITHUB_RUN_ID'], '', 'Synthetic benchmark, 100 evaluation queries, five datasets per query. These are measured results, not published CrackSQL figures.', '', '| Method | Executable | Consistent | Consistency | Model calls |', '|---|---:|---:|---:|---:|']
           for row in rows:
-              report.append('| {} | {}/20 | {}/20 | {}% | {} |'.format(row['method'],row['executed_all'],row['matched_all'],row['match_pct'],row['model_calls']))
+              report.append('| {} | {}/100 | {}/100 | {}% | {} |'.format(row['method'],row['executed_all'],row['matched_all'],row['match_pct'],row['model_calls']))
           report += ['', 'Empirical agreement is not proof of equivalence. See metadata and per-query logs for limitations and reproducibility.']
           (dest/'README.md').write_text('\n'.join(report)+'\n')
           pathlib.Path('reports/LATEST.md').write_text('\n'.join(report)+'\n\n[Raw data and metadata](full/'+os.environ['GITHUB_RUN_ID']+'/README.md)\n')

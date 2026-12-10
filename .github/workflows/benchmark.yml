@@ -1,12 +1,15 @@
 name: VeriSQL benchmark
 on:
+  push:
+    branches: [main]
+    paths: ['.github/full-benchmark-once.txt']
   workflow_dispatch:
     inputs:
       mode:
         description: Select baseline or full (requires available Actions minutes)
         type: choice
         options: [baseline, full]
-        default: baseline
+        default: full
 permissions:
   contents: read
 jobs:
@@ -22,7 +25,7 @@ jobs:
       - run: python -m pytest -q
       - run: docker compose up -d --wait
       - name: Start local inference server
-        if: inputs.mode == 'full'
+        if: github.event_name == 'push' || inputs.mode == 'full'
         run: |
           docker run -d --name verisql-ollama -p 127.0.0.1:11434:11434 ollama/ollama
           for i in $(seq 1 60); do
@@ -33,7 +36,7 @@ jobs:
           docker exec verisql-ollama ollama list
       - name: Run evaluation
         env:
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ inputs.mode || 'full' }}
         run: |
           if [ "$MODE" = full ]; then
             python benchmark.py --methods rule direct hybrid --out results/run
@@ -43,9 +46,9 @@ jobs:
       - name: Show measured summary
         run: |
           echo '### Query-level evaluation metrics' >> "$GITHUB_STEP_SUMMARY"
-          echo '\`\`\`csv' >> "$GITHUB_STEP_SUMMARY"
+          echo '```csv' >> "$GITHUB_STEP_SUMMARY"
           cat results/run/summary.csv >> "$GITHUB_STEP_SUMMARY"
-          echo '\`\`\`' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -57,3 +60,53 @@ jobs:
         run: |
           docker rm -f verisql-ollama || true
           docker compose down -v
+
+  publish-report:
+    if: github.event_name == 'push' || inputs.mode == 'full'
+    needs: benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: verisql-results
+          path: /tmp/verisql-report
+      - name: Verify and save measured results
+        run: |
+          python - <<'PY'
+          import csv, json, pathlib, shutil, os
+          src = pathlib.Path('/tmp/verisql-report')
+          meta = json.loads((src/'metadata.json').read_text())
+          rows = list(csv.DictReader((src/'summary.csv').open()))
+          assert meta['complete'] is True and meta['split'] == 'test'
+          assert len(rows) == 3 and {r['method'] for r in rows} == {'rule','direct','hybrid'}
+          assert all(int(r['queries']) == 20 for r in rows)
+          records = [json.loads(line) for line in (src/'details.jsonl').read_text().splitlines()]
+          assert len(records) == 60
+          for row in rows:
+              group = [r for r in records if r['method'] == row['method']]
+              assert len({r['id'] for r in group}) == 20
+              assert sum(r['match_all'] for r in group) == int(row['matched_all'])
+              assert sum(r['executed_all'] for r in group) == int(row['executed_all'])
+          dest = pathlib.Path('reports/full') / os.environ['GITHUB_RUN_ID']
+          dest.mkdir(parents=True, exist_ok=True)
+          for f in ['metadata.json','summary.csv','details.jsonl']:
+              shutil.copyfile(src/f, dest/f)
+          report = ['# Full benchmark results', '', 'Run: https://github.com/' + os.environ['GITHUB_REPOSITORY'] + '/actions/runs/' + os.environ['GITHUB_RUN_ID'], '', 'Synthetic benchmark, 20 evaluation queries, five datasets per query. These are measured results, not published CrackSQL figures.', '', '| Method | Executable | Consistent | Consistency | Model calls |', '|---|---:|---:|---:|---:|']
+          for row in rows:
+              report.append('| {} | {}/20 | {}/20 | {}% | {} |'.format(row['method'],row['executed_all'],row['matched_all'],row['match_pct'],row['model_calls']))
+          report += ['', 'Empirical agreement is not proof of equivalence. See metadata and per-query logs for limitations and reproducibility.']
+          (dest/'README.md').write_text('\n'.join(report)+'\n')
+          pathlib.Path('reports/LATEST.md').write_text('\n'.join(report)+'\n\n[Raw data and metadata](full/'+os.environ['GITHUB_RUN_ID']+'/README.md)\n')
+          PY
+      - name: Commit verified report
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add reports/
+          git commit -m "Record measured VeriSQL benchmark results"
+          git pull --rebase origin main
+          git push origin HEAD:main

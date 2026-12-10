@@ -1,0 +1,4 @@
+method,queries,executed_all,matched_all,execution_pct,match_pct,model_calls,tokens,seconds
+rule,100,84,67,84.0,67.0,0,0,25.8
+direct,100,92,57,92.0,57.0,100,18879,457.42
+hybrid,100,94,72,94.0,72.0,31,17033,555.12

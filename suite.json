@@ -142,5 +142,565 @@
     "split": "test",
     "sql": "SELECT id, SUBSTRING(note,-2) FROM orders ORDER BY id",
     "ordered": true
+  },
+  {
+    "id": "q021",
+    "split": "test",
+    "sql": "SELECT id, COALESCE(note,'missing'), NULLIF(qty,0) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "nulls"
+  },
+  {
+    "id": "q022",
+    "split": "test",
+    "sql": "SELECT id, IF(amount IS NULL,'missing',IF(amount<0,'negative','present')) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "nulls"
+  },
+  {
+    "id": "q023",
+    "split": "test",
+    "sql": "SELECT id, amount <=> 2.50 FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "nulls"
+  },
+  {
+    "id": "q024",
+    "split": "test",
+    "sql": "SELECT id, IFNULL(NULLIF(note,''),'empty') FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "nulls"
+  },
+  {
+    "id": "q025",
+    "split": "test",
+    "sql": "SELECT id, CASE WHEN note IS NULL THEN 0 WHEN note='' THEN 1 ELSE 2 END FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "nulls"
+  },
+  {
+    "id": "q026",
+    "split": "test",
+    "sql": "SELECT customer_id, SUM(IF(amount IS NULL,1,0)) FROM orders GROUP BY customer_id ORDER BY customer_id",
+    "ordered": true,
+    "category": "nulls"
+  },
+  {
+    "id": "q027",
+    "split": "test",
+    "sql": "SELECT c.id, IFNULL(c.region,'unknown'), COUNT(o.id) FROM customers c LEFT JOIN orders o ON c.id=o.customer_id GROUP BY c.id,c.region ORDER BY c.id",
+    "ordered": true,
+    "category": "nulls"
+  },
+  {
+    "id": "q028",
+    "split": "test",
+    "sql": "SELECT id, ISNULL(amount), ISNULL(note) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "nulls"
+  },
+  {
+    "id": "q029",
+    "split": "test",
+    "sql": "SELECT id, COALESCE(GREATEST(amount,qty),-1) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "nulls"
+  },
+  {
+    "id": "q030",
+    "split": "test",
+    "sql": "SELECT id, IF(qty AND amount,'yes','no') FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "nulls"
+  },
+  {
+    "id": "q031",
+    "split": "test",
+    "sql": "SELECT id, ROUND(amount/3,2) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "numeric"
+  },
+  {
+    "id": "q032",
+    "split": "test",
+    "sql": "SELECT id, MOD(CAST(amount*100 AS SIGNED),7) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "numeric"
+  },
+  {
+    "id": "q033",
+    "split": "test",
+    "sql": "SELECT id, CEILING(amount), FLOOR(amount) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "numeric"
+  },
+  {
+    "id": "q034",
+    "split": "test",
+    "sql": "SELECT id, SIGN(amount), ABS(amount) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "numeric"
+  },
+  {
+    "id": "q035",
+    "split": "test",
+    "sql": "SELECT id, qty DIV 3, qty MOD 3 FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "numeric"
+  },
+  {
+    "id": "q036",
+    "split": "test",
+    "sql": "SELECT id, CAST(qty AS DECIMAL(12,3))/NULLIF(qty+1,0) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "numeric"
+  },
+  {
+    "id": "q037",
+    "split": "test",
+    "sql": "SELECT customer_id, ROUND(AVG(amount),2) FROM orders GROUP BY customer_id ORDER BY customer_id",
+    "ordered": true,
+    "category": "numeric"
+  },
+  {
+    "id": "q038",
+    "split": "test",
+    "sql": "SELECT id, ROUND(amount,-1) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "numeric"
+  },
+  {
+    "id": "q039",
+    "split": "test",
+    "sql": "SELECT id, TRUNCATE(amount/3,2) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "numeric"
+  },
+  {
+    "id": "q040",
+    "split": "test",
+    "sql": "SELECT id, CAST(amount AS SIGNED) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "numeric"
+  },
+  {
+    "id": "q041",
+    "split": "test",
+    "sql": "SELECT id, LAST_DAY(order_date) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "dates"
+  },
+  {
+    "id": "q042",
+    "split": "test",
+    "sql": "SELECT id, DAYOFWEEK(order_date) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "dates"
+  },
+  {
+    "id": "q043",
+    "split": "test",
+    "sql": "SELECT id, DAYOFYEAR(order_date) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "dates"
+  },
+  {
+    "id": "q044",
+    "split": "test",
+    "sql": "SELECT id, WEEK(order_date,3) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "dates"
+  },
+  {
+    "id": "q045",
+    "split": "test",
+    "sql": "SELECT id, DATE_ADD(order_date,INTERVAL 1 YEAR) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "dates"
+  },
+  {
+    "id": "q046",
+    "split": "test",
+    "sql": "SELECT id, TIMESTAMPDIFF(MONTH,'2023-12-31',order_date) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "dates"
+  },
+  {
+    "id": "q047",
+    "split": "test",
+    "sql": "SELECT id, DATE_FORMAT(order_date,'%d/%m/%Y') FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "dates"
+  },
+  {
+    "id": "q048",
+    "split": "test",
+    "sql": "SELECT id, EXTRACT(YEAR_MONTH FROM order_date) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "dates"
+  },
+  {
+    "id": "q049",
+    "split": "test",
+    "sql": "SELECT id, TO_DAYS(order_date) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "dates"
+  },
+  {
+    "id": "q050",
+    "split": "test",
+    "sql": "SELECT id, DATE_SUB(order_date,INTERVAL 1 WEEK) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "dates"
+  },
+  {
+    "id": "q051",
+    "split": "test",
+    "sql": "SELECT id, LEFT(note,2), RIGHT(note,2) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "strings"
+  },
+  {
+    "id": "q052",
+    "split": "test",
+    "sql": "SELECT id, CHAR_LENGTH(note), LENGTH(note) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "strings"
+  },
+  {
+    "id": "q053",
+    "split": "test",
+    "sql": "SELECT id, TRIM(note), UPPER(note) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "strings"
+  },
+  {
+    "id": "q054",
+    "split": "test",
+    "sql": "SELECT id, REPLACE(note,'a','X') FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "strings"
+  },
+  {
+    "id": "q055",
+    "split": "test",
+    "sql": "SELECT id, LPAD(note,6,'0') FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "strings"
+  },
+  {
+    "id": "q056",
+    "split": "test",
+    "sql": "SELECT id, REVERSE(note) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "strings"
+  },
+  {
+    "id": "q057",
+    "split": "test",
+    "sql": "SELECT id, SUBSTRING_INDEX(note,',',1) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "strings"
+  },
+  {
+    "id": "q058",
+    "split": "test",
+    "sql": "SELECT id, FIND_IN_SET('a',note) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "strings"
+  },
+  {
+    "id": "q059",
+    "split": "test",
+    "sql": "SELECT id, note LIKE 'a%' FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "strings"
+  },
+  {
+    "id": "q060",
+    "split": "test",
+    "sql": "SELECT id, STRCMP(note,'Alpha') FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "strings"
+  },
+  {
+    "id": "q061",
+    "split": "test",
+    "sql": "SELECT customer_id, COUNT(amount), COUNT(*) FROM orders GROUP BY customer_id ORDER BY customer_id",
+    "ordered": true,
+    "category": "aggregation"
+  },
+  {
+    "id": "q062",
+    "split": "test",
+    "sql": "SELECT customer_id, COUNT(DISTINCT note) FROM orders GROUP BY customer_id ORDER BY customer_id",
+    "ordered": true,
+    "category": "aggregation"
+  },
+  {
+    "id": "q063",
+    "split": "test",
+    "sql": "SELECT customer_id, SUM(amount*qty) FROM orders GROUP BY customer_id ORDER BY customer_id",
+    "ordered": true,
+    "category": "aggregation"
+  },
+  {
+    "id": "q064",
+    "split": "test",
+    "sql": "SELECT customer_id, MIN(amount), MAX(amount) FROM orders GROUP BY customer_id ORDER BY customer_id",
+    "ordered": true,
+    "category": "aggregation"
+  },
+  {
+    "id": "q065",
+    "split": "test",
+    "sql": "SELECT customer_id, GROUP_CONCAT(DISTINCT note ORDER BY note SEPARATOR ';') FROM orders GROUP BY customer_id ORDER BY customer_id",
+    "ordered": true,
+    "category": "aggregation"
+  },
+  {
+    "id": "q066",
+    "split": "test",
+    "sql": "SELECT customer_id, SUM(CASE WHEN qty=0 THEN 1 ELSE 0 END) FROM orders GROUP BY customer_id HAVING COUNT(*)>=2 ORDER BY customer_id",
+    "ordered": true,
+    "category": "aggregation"
+  },
+  {
+    "id": "q067",
+    "split": "test",
+    "sql": "SELECT YEAR(order_date) AS y, MONTH(order_date) AS m, COUNT(*) FROM orders GROUP BY YEAR(order_date),MONTH(order_date) ORDER BY y,m",
+    "ordered": true,
+    "category": "aggregation"
+  },
+  {
+    "id": "q068",
+    "split": "test",
+    "sql": "SELECT customer_id, BIT_OR(qty) FROM orders GROUP BY customer_id ORDER BY customer_id",
+    "ordered": true,
+    "category": "aggregation"
+  },
+  {
+    "id": "q069",
+    "split": "test",
+    "sql": "SELECT customer_id, ROUND(STDDEV_POP(amount),2) FROM orders GROUP BY customer_id ORDER BY customer_id",
+    "ordered": true,
+    "category": "aggregation"
+  },
+  {
+    "id": "q070",
+    "split": "test",
+    "sql": "SELECT customer_id, SUM(DISTINCT amount) FROM orders GROUP BY customer_id ORDER BY customer_id",
+    "ordered": true,
+    "category": "aggregation"
+  },
+  {
+    "id": "q071",
+    "split": "test",
+    "sql": "SELECT c.id, o.id, o.amount FROM customers c LEFT JOIN orders o ON c.id=o.customer_id ORDER BY c.id,o.id",
+    "ordered": true,
+    "category": "joins"
+  },
+  {
+    "id": "q072",
+    "split": "test",
+    "sql": "SELECT c.id, c.name FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id=c.id) ORDER BY c.id",
+    "ordered": true,
+    "category": "joins"
+  },
+  {
+    "id": "q073",
+    "split": "test",
+    "sql": "SELECT o.id, o.amount FROM orders o WHERE o.amount > (SELECT AVG(i.amount) FROM orders i WHERE i.customer_id=o.customer_id) ORDER BY o.id",
+    "ordered": true,
+    "category": "joins"
+  },
+  {
+    "id": "q074",
+    "split": "test",
+    "sql": "SELECT c.id, (SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id AND o.amount IS NULL) FROM customers c ORDER BY c.id",
+    "ordered": true,
+    "category": "joins"
+  },
+  {
+    "id": "q075",
+    "split": "test",
+    "sql": "SELECT o.id FROM orders o WHERE o.customer_id IN (SELECT c.id FROM customers c WHERE c.region IS NULL) ORDER BY o.id",
+    "ordered": true,
+    "category": "joins"
+  },
+  {
+    "id": "q076",
+    "split": "test",
+    "sql": "SELECT c.id, d.total FROM customers c LEFT JOIN (SELECT customer_id,SUM(amount) AS total FROM orders GROUP BY customer_id) d ON c.id=d.customer_id ORDER BY c.id",
+    "ordered": true,
+    "category": "joins"
+  },
+  {
+    "id": "q077",
+    "split": "test",
+    "sql": "SELECT o.id, i.id FROM orders o JOIN orders i ON o.customer_id=i.customer_id AND o.id<i.id AND o.amount <=> i.amount ORDER BY o.id,i.id",
+    "ordered": true,
+    "category": "joins"
+  },
+  {
+    "id": "q078",
+    "split": "test",
+    "sql": "SELECT c.id FROM customers c WHERE c.id NOT IN (SELECT o.customer_id FROM orders o WHERE o.qty=0) ORDER BY c.id",
+    "ordered": true,
+    "category": "joins"
+  },
+  {
+    "id": "q079",
+    "split": "test",
+    "sql": "SELECT c.id, COUNT(o.id) FROM customers c LEFT JOIN orders o ON c.id=o.customer_id AND o.amount>0 GROUP BY c.id ORDER BY c.id",
+    "ordered": true,
+    "category": "joins"
+  },
+  {
+    "id": "q080",
+    "split": "test",
+    "sql": "SELECT o.id, o.qty FROM orders o WHERE EXISTS (SELECT 1 FROM customers c WHERE c.id=o.customer_id AND c.name LIKE 'a%') ORDER BY o.id",
+    "ordered": true,
+    "category": "joins"
+  },
+  {
+    "id": "q081",
+    "split": "test",
+    "sql": "SELECT id, amount FROM orders ORDER BY amount ASC,id LIMIT 8",
+    "ordered": true,
+    "category": "ordering_sets"
+  },
+  {
+    "id": "q082",
+    "split": "test",
+    "sql": "SELECT id, note FROM orders ORDER BY note DESC,id LIMIT 7",
+    "ordered": true,
+    "category": "ordering_sets"
+  },
+  {
+    "id": "q083",
+    "split": "test",
+    "sql": "SELECT DISTINCT note FROM orders",
+    "ordered": false,
+    "category": "ordering_sets"
+  },
+  {
+    "id": "q084",
+    "split": "test",
+    "sql": "SELECT customer_id FROM orders WHERE qty=0 UNION SELECT customer_id FROM orders WHERE amount IS NULL",
+    "ordered": false,
+    "category": "ordering_sets"
+  },
+  {
+    "id": "q085",
+    "split": "test",
+    "sql": "SELECT customer_id FROM orders WHERE qty=0 UNION ALL SELECT customer_id FROM orders WHERE amount IS NULL",
+    "ordered": false,
+    "category": "ordering_sets"
+  },
+  {
+    "id": "q086",
+    "split": "test",
+    "sql": "SELECT id, amount FROM orders WHERE amount BETWEEN -1.25 AND 2.50 ORDER BY amount,id",
+    "ordered": true,
+    "category": "ordering_sets"
+  },
+  {
+    "id": "q087",
+    "split": "test",
+    "sql": "SELECT id, qty FROM orders ORDER BY qty DESC,id LIMIT 4 OFFSET 3",
+    "ordered": true,
+    "category": "ordering_sets"
+  },
+  {
+    "id": "q088",
+    "split": "test",
+    "sql": "SELECT id, note FROM orders WHERE note IS NOT NULL ORDER BY CHAR_LENGTH(note),id LIMIT 5",
+    "ordered": true,
+    "category": "ordering_sets"
+  },
+  {
+    "id": "q089",
+    "split": "test",
+    "sql": "SELECT id FROM orders ORDER BY IFNULL(amount,-1000000) DESC,id LIMIT 6",
+    "ordered": true,
+    "category": "ordering_sets"
+  },
+  {
+    "id": "q090",
+    "split": "test",
+    "sql": "SELECT id, customer_id FROM orders WHERE note IN ('Alpha','beta') ORDER BY customer_id,id",
+    "ordered": true,
+    "category": "ordering_sets"
+  },
+  {
+    "id": "q091",
+    "split": "test",
+    "sql": "SELECT id, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY order_date,id) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "windows"
+  },
+  {
+    "id": "q092",
+    "split": "test",
+    "sql": "SELECT id, DENSE_RANK() OVER (PARTITION BY customer_id ORDER BY amount) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "windows"
+  },
+  {
+    "id": "q093",
+    "split": "test",
+    "sql": "SELECT id, LAG(amount) OVER (PARTITION BY customer_id ORDER BY id) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "windows"
+  },
+  {
+    "id": "q094",
+    "split": "test",
+    "sql": "SELECT id, LEAD(qty,1,0) OVER (PARTITION BY customer_id ORDER BY id) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "windows"
+  },
+  {
+    "id": "q095",
+    "split": "test",
+    "sql": "SELECT id, SUM(amount) OVER (PARTITION BY customer_id ORDER BY id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "windows"
+  },
+  {
+    "id": "q096",
+    "split": "test",
+    "sql": "SELECT id, COUNT(amount) OVER (PARTITION BY customer_id) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "windows"
+  },
+  {
+    "id": "q097",
+    "split": "test",
+    "sql": "SELECT id, FIRST_VALUE(note) OVER (PARTITION BY customer_id ORDER BY order_date,id) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "windows"
+  },
+  {
+    "id": "q098",
+    "split": "test",
+    "sql": "SELECT id, NTILE(3) OVER (PARTITION BY customer_id ORDER BY qty,id) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "windows"
+  },
+  {
+    "id": "q099",
+    "split": "test",
+    "sql": "SELECT id, qty FROM (SELECT id,qty,ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY qty DESC,id) AS rn FROM orders) d WHERE rn=1 ORDER BY id",
+    "ordered": true,
+    "category": "windows"
+  },
+  {
+    "id": "q100",
+    "split": "test",
+    "sql": "SELECT id, MAX(amount) OVER (PARTITION BY customer_id ORDER BY id ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) FROM orders ORDER BY id",
+    "ordered": true,
+    "category": "windows"
   }
 ]

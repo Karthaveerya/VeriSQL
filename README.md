@@ -1,11 +1,44 @@
 # VeriSQL
 
-AI-assisted MySQL → PostgreSQL migration, execution-guided repair and differential validation. This is an AI-assisted starter implementation inspired by [CrackSQL](https://github.com/OpenDataBox/CrackSQL), not a reproduction of its reported results. No API keys or paid LLM services are used.
+VeriSQL translates MySQL queries to PostgreSQL and checks whether both databases return the same results. It starts with SQLGlot and asks a local language model to repair translations only when a comparison on feedback data fails.
 
-## Run in GitHub Actions
-1. For this private repository check your included Actions minutes/storage and set a spending budget that stops usage at $0 before running. Standard hosted runners in public repositories are free, but do not make a repository public without reviewing it.
-2. Open **Actions → VeriSQL benchmark → Run workflow**. The default `full` runs all three methods; select `baseline` only for a small rule-only run. A one-time push marker initiates the requested full experiment. Subsequent ordinary commits do not trigger it. Ubuntu runner launches disposable MySQL, PostgreSQL and, for full runs, Ollama with Qwen2.5-Coder 3B. No local downloads or credentials needed.
-3. Read the job summary and download the results artifact (retained 3 days). Only complete runs with metadata and the expected query counts are reportable. A failed/timeout run is not a completed evaluation.
+## Results
+
+On 100 synthetic queries, the hybrid pipeline matched the MySQL output on all five held-out datasets for **72 queries**. It used **31 model calls**, 69% fewer than direct LLM translation.
+
+| Method | Executable on all five datasets | Matched on all five | Model calls |
+| --- | ---: | ---: | ---: |
+| SQLGlot | 84/100 | 67/100 | 0 |
+| Direct Qwen2.5-Coder 3B | 92/100 | 57/100 | 100 |
+| SQLGlot with selective repair | 94/100 | 72/100 | 31 |
+
+[Full run and raw data](reports/full/48496276862/README.md) · [Latest report](reports/LATEST.md) · [Earlier 20-query pilot](reports/full/48491859803/README.md)
+
+The fixtures use two tables and share fixed edge cases across seeds. Matching outputs on these inputs cannot prove semantic equivalence. Call counts measure requests only. Token usage and execution time can differ per request.
+
+## Reproduce the benchmark
+
+In GitHub Actions, select **VeriSQL benchmark → Run workflow**. Choose `baseline` for SQLGlot alone or `full` for all three methods. The workflow starts disposable databases and uses Ollama for local inference in full mode. No paid model API is required. Check your Actions budget before running. Download the results artifact after the run finishes.
+
+### Local setup
+
+Use Python 3.11 and Docker Compose with disposable databases. The sample credentials are for local testing only.
+
+```bash
+pip install -r requirements.txt
+python -m pytest -q
+docker compose up -d --wait
+python benchmark.py --methods rule --out results/baseline
+```
+
+For a full comparison, start Ollama on localhost port 11434 and run
+
+```bash
+ollama pull qwen2.5-coder:3b
+python benchmark.py --methods rule direct hybrid --out results/full
+```
+
+After saving results, use `docker compose down -v` to remove the benchmark containers and their volumes.
 
 ## Experiment
 - Rule: SQLGlot MySQL-to-Postgres transpilation.
@@ -15,11 +48,9 @@ AI-assisted MySQL → PostgreSQL migration, execution-guided repair and differen
 - Metric: query-level result consistency = queries matching source results across all five evaluation seeds / all 100 evaluation queries. Execution accuracy = queries executable across all five seeds / all 100. Failed translations remain in denominator. Unordered results are multisets; ordered queries compare sequences. Numeric comparison is exact; date and timestamp types differ. This is empirical testing, not a proof of equivalence.
 - Artifacts: summary.csv, details.jsonl with SQL, feedback and per-seed results, metadata.json including model, benchmark hash, database and software versions, seeds. Model calls and token counts are included.
 
-## Results
-The original 20-query benchmark completed December 10, 2026: SQLGlot 10/20 consistent, direct LLM 8/20, hybrid 12/20; model calls 0, 20, 10 respectively. [Archived measured report](reports/full/48491859803/README.md). The expanded 100-query synthetic suite retains the original queries and adds 80 distinct cases; expanded results are pending until a successful verified run. [Latest completed report](reports/LATEST.md) may still describe the 20-query suite. The comparison is at query level (all five held-out datasets must match), with two separate feedback seeds. Model call counts are not equivalent to token counts or elapsed time. These are synthetic cases on two tables, not a recognized public benchmark or proof of equivalence. The extension is AI-assisted; review the implementation and results before representing personal contributions.
+## Project background
 
-## Local optional
-Python 3.11, Docker Compose, `pip install -r requirements.txt`. Run `python -m pytest -q`, `docker compose up -d --wait`, then `python benchmark.py --methods rule --out results/baseline`. For full run, start Ollama on localhost:11434 and pull qwen2.5-coder:3b, then `python benchmark.py --methods rule direct hybrid --out results/full`. Use disposable databases only. `docker compose down -v` cleans up.
+This AI-assisted implementation draws on ideas from CrackSQL. The results above come from this repository's synthetic suite and are independent of published benchmark scores.
 
 ## References
 - [CrackSQL](https://github.com/OpenDataBox/CrackSQL)

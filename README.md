@@ -13,7 +13,7 @@ GROUP BY customer_id
 ORDER BY customer_id;
 ```
 
-The translation passed both checks used to decide whether to ask the model for a repair. It also passed four of the five evaluation datasets. On seed `307`, both databases returned four rows. For customer 3, MySQL returned **0.62** and PostgreSQL returned **0.63**.
+Both preliminary checks passed, so the model never saw this query. On four of the five evaluation datasets the translation also looked fine. On seed `307`, both databases returned four rows. For customer 3, MySQL returned **0.62** and PostgreSQL returned **0.63**.
 
 A row count would have missed the difference. VeriSQL counts the query as a failure because it requires agreement on all five datasets.
 
@@ -46,9 +46,9 @@ PY
 
 Five of the 31 repair attempts turned a failing translation into a full match. In [q14](reports/full/48496276862/details.jsonl#L40-L42), PostgreSQL rejected `TRUNCATE(amount, 0)`. The repair changed it to `TRUNC(amount, 0)`. Two other queries, [q069](reports/full/48496276862/details.jsonl#L207) and [q082](reports/full/48496276862/details.jsonl#L246), passed the feedback checks and never reached the model despite failing later.
 
-The hybrid method used 69% fewer model calls and took longer overall. Including the extra database checks, it took 555 seconds against 457 for direct translation.
+The hybrid method used 69% fewer model calls. It still took about 555 seconds, including the extra database checks, compared with 457 for direct translation.
 
-[Run summary](reports/full/48496276862/summary.csv) · [All 300 translations](reports/full/48496276862/details.jsonl) · [Seeds and versions](reports/full/48496276862/metadata.json) · [Latest report](reports/LATEST.md) · [20-query pilot](reports/full/48491859803/README.md)
+The [run summary](reports/full/48496276862/summary.csv) lists timing and token counts. To check one result, use the [per-query log](reports/full/48496276862/details.jsonl) and [run metadata](reports/full/48496276862/metadata.json). The [20-query pilot](reports/baseline.md) and the [latest full report](reports/LATEST.md) are separate runs.
 
 ## What counts as a match?
 
